@@ -296,14 +296,23 @@ $('pse').onclick=pause;
 const markSound=()=>{$('snd').textContent=sound?'Ton an':'Ton aus';$('snd').setAttribute('aria-pressed',sound)};
 $('snd').onclick=()=>{sound=!sound;save('zora-ton',sound?'an':'aus');audio();syncMusic();markSound();$('snd').blur()};
 // Keypad: reacts on touch down, and the thumb may slide from key to key without lifting.
+// A touch anywhere on the case counts for the nearest key, so the thumb need not hit exactly.
 const held=new Map();
+function nearest(x,y){
+  let best,min=1/0;
+  for(const k of document.querySelectorAll('.key')){
+    const r=k.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+    if(d<min){min=d;best=k}
+  }
+  return best;
+}
 function press(id,key){
   if(held.get(id)==key)return;
   held.get(id)?.classList.remove('on');held.set(id,key);
   if(key){key.classList.add('on');turn(...KEYS[key.dataset.key])}
 }
 const release=e=>{held.get(e.pointerId)?.classList.remove('on');held.delete(e.pointerId)};
-$('keys').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();press(e.pointerId,e.target.closest('.key'))});
+$('keys').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();press(e.pointerId,nearest(e.clientX,e.clientY))});
 addEventListener('pointermove',e=>{
   if(!held.has(e.pointerId))return;
   const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key');if(k)press(e.pointerId,k);
@@ -328,7 +337,7 @@ function resize(){
   const side=d.clientWidth>d.clientHeight,keys=matchMedia('(pointer:coarse)').matches||!side&&d.clientWidth<=680;
   if(keys)BODY.dataset.keys=side?'side':'below';else delete BODY.dataset.keys;
   size=Math.floor(Math.min(keys?side?W-320:W+16:W,keys&&!side?H-162:H,760)); // portrait: the board may use most of the side margin
-  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:180)+'px');
+  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:250)+'px');
   BODY.style.setProperty('--padw',Math.min(230,(W-size)/2-12)+'px');
   dpr=Math.min(devicePixelRatio||1,3);BODY.style.setProperty('--w',size+'px');cv.width=cv.height=size*dpr;C=size/N;
 }
