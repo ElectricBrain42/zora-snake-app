@@ -44,8 +44,29 @@ canvas{width:100%;height:100%;display:block;border-radius:14px}
 #worlds .wiese{background:#b9dc86}#worlds .wald{background:#8fb27a}#worlds .strand{background:#f0dca9}
 #worlds button:hover:not(:disabled){filter:brightness(1.08)}
 #worlds button:disabled{opacity:.35}
+/* keypad in the style of an old mobile phone */
+/* the case takes its colour from the world: lupines, bark, beach umbrella */
+body{--case:#7a62b0,#523f86 55%,#3a2b63;--rim:#20163d}
+body[data-world=wald]{--case:#96683f,#6b4526 55%,#4a2e18;--rim:#26160a}
+body[data-world=strand]{--case:#ec7f63,#cb5440 55%,#9c3a2c;--rim:#541a12}
+#keys{display:none;flex:none;width:min(100%,350px);height:var(--pad,240px);padding:12px 14px;gap:8px 10px;touch-action:none;
+ grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));grid-template-areas:". u ." "l m r" ". d .";
+ border-radius:30px 30px 54px 54px;background:linear-gradient(var(--case));
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.28),inset 0 -5px 8px rgba(0,0,0,.45),0 5px 12px rgba(0,0,0,.35)}
+.key{padding:0;display:flex;align-items:center;justify-content:center;color:#1d2636;border-radius:26px/50%;touch-action:none;
+ background:linear-gradient(#f4f6f3,#cdd3d2 55%,#a4adb0);box-shadow:inset 0 2px 1px #fff,inset 0 -3px 3px rgba(40,52,70,.3),0 4px 0 var(--rim),0 5px 5px rgba(0,0,0,.5)}
+.key:hover{background:linear-gradient(#f4f6f3,#cdd3d2 55%,#a4adb0)}
+.key.on{background:linear-gradient(#d6f48f,#a9db4a 60%,#86b832);transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(30,60,0,.45),0 1px 0 var(--rim),0 0 16px rgba(186,240,96,.65)}
+.key svg{width:clamp(28px,calc(var(--pad,240px)*.2),58px);aspect-ratio:1;fill:currentColor;shape-rendering:crispEdges}
+[data-key=ArrowUp]{grid-area:u}[data-key=ArrowLeft]{grid-area:l}[data-key=ArrowRight]{grid-area:r}[data-key=ArrowDown]{grid-area:d}
+[data-key=ArrowLeft] svg{transform:rotate(-90deg)}[data-key=ArrowRight] svg{transform:rotate(90deg)}[data-key=ArrowDown] svg{transform:rotate(180deg)}
+#keys .mark{grid-area:m;place-self:center;width:42%;height:62%;fill:rgba(0,0,0,.28)}
+body[data-keys] #keys{display:grid}
+body[data-keys=below]{justify-content:flex-start}
+body[data-keys=below] #keys{margin:auto 0}
+body[data-keys=side] #keys{position:fixed;width:var(--padw,200px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));padding:10px;gap:7px;border-radius:26px}
 @media(max-width:680px){
- header{width:var(--w,600px);flex-wrap:wrap;gap:4px 14px}
+ header{width:100%;flex-wrap:wrap;gap:4px 14px}
  h1{flex:0 0 100%}
  #pse{margin-left:auto}
 }
@@ -58,3 +79,4 @@ canvas{width:100%;height:100%;display:block;border-radius:14px}
  #panel .alt{font-size:15px;padding:10px 13px}
 }
 @media(max-height:460px),(max-width:350px){#panel .face{display:none}#panel{gap:7px}#worlds button{height:42px}}
+@media(max-width:350px){header{column-gap:7px}header>span{font-size:13px}header button{padding:8px 7px;font-size:13px}}

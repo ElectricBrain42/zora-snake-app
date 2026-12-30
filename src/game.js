@@ -181,7 +181,7 @@ const SCREENS={
     `<button class="${w}" data-act="level:${i}" ${unlocked(i)?'':'disabled'} aria-label="${levelName(i)}, ${unlocked(i)?(paws[i]||0)+' von 3 Pfoten':'noch gesperrt'}">${i%4+1}<span>${pawRow(paws[i]||0)}</span></button>`).join('')).join('')}</div>${btn('home','Zurück')}`,
   intro:()=>{const[a,b]=limits(L());return `<h2>${levelName(level)}</h2><p>${goalText(L())}</p><p>${L().tip}</p>
     <div class="goals"><span>${pawRow(3)}<br>bis ${a} s</span><span>${pawRow(2)}<br>bis ${b} s</span></div><div class="row">${btn('go','Los geht’s','go')}${btn('levels','Zurück')}</div>`},
-  endless:()=>`<h2>Endlos</h2><p>${matchMedia('(pointer:coarse)').matches?'Wische in die Richtung, in die Zora laufen soll.':'Steuere mit den Pfeiltasten oder WASD. Leertaste macht Pause.'}</p>`
+  endless:()=>`<h2>Endlos</h2><p>${BODY.dataset.keys?'Steuere mit den Pfeiltasten oder wische übers Feld.':'Steuere mit den Pfeiltasten oder WASD. Leertaste macht Pause.'}</p>`
     +pick('world','Karte',WORLDS,world)+pick('pace','Schwierigkeit',PACES,pace)+`<div class="row">${btn('go','Los geht’s','go')}${btn('home','Zurück')}</div>`,
   pause:()=>`<h2>Sitz, Zora!</h2><p>Kurze Pause.</p><div class="row">${btn('go','Weiter','go')}${btn(level<0?'home':'levels','Aufhören')}${musicBtn()}</div>`,
   lost:o=>face('teeth','Zora zeigt die Zähne')+`<h2>Autsch!</h2><p>${o.why}</p><div class="row">${btn('again','Nochmal','go')}${btn('levels','Levels')}</div>`,
@@ -295,6 +295,21 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
 $('pse').onclick=pause;
 const markSound=()=>{$('snd').textContent=sound?'Ton an':'Ton aus';$('snd').setAttribute('aria-pressed',sound)};
 $('snd').onclick=()=>{sound=!sound;save('zora-ton',sound?'an':'aus');audio();syncMusic();markSound();$('snd').blur()};
+// Keypad: reacts on touch down, and the thumb may slide from key to key without lifting.
+const held=new Map();
+function press(id,key){
+  if(held.get(id)==key)return;
+  held.get(id)?.classList.remove('on');held.set(id,key);
+  if(key){key.classList.add('on');turn(...KEYS[key.dataset.key])}
+}
+const release=e=>{held.get(e.pointerId)?.classList.remove('on');held.delete(e.pointerId)};
+$('keys').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();press(e.pointerId,e.target.closest('.key'))});
+addEventListener('pointermove',e=>{
+  if(!held.has(e.pointerId))return;
+  const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key');if(k)press(e.pointerId,k);
+});
+for(const n of['pointerup','pointercancel'])addEventListener(n,release);
+$('keys').addEventListener('click',e=>{const k=e.detail==0&&e.target.closest('.key');if(k)turn(...KEYS[k.dataset.key])}); // assistive tech
 let p0=null;
 addEventListener('pointerdown',e=>{p0={x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{
@@ -308,7 +323,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();els
 const pad=(...k)=>{const c=getComputedStyle(BODY);return k.reduce((n,p)=>n+parseFloat(c['padding'+p]),0)};
 function resize(){
   const d=document.documentElement;
-  size=Math.floor(Math.min(d.clientWidth-pad('Left','Right'),d.clientHeight-pad('Top','Bottom')-document.querySelector('header').offsetHeight-12,760));
+  const W=d.clientWidth-pad('Left','Right'),H=d.clientHeight-pad('Top','Bottom')-document.querySelector('header').offsetHeight-12;
+  // keypad: below the board in portrait, beside it on a phone held sideways, none with a real keyboard
+  const side=d.clientWidth>d.clientHeight,keys=matchMedia('(pointer:coarse)').matches||!side&&d.clientWidth<=680;
+  if(keys)BODY.dataset.keys=side?'side':'below';else delete BODY.dataset.keys;
+  size=Math.floor(Math.min(keys&&side?W-320:W,keys&&!side?H-(H<500?162:202):H,760));
+  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:290)+'px');
+  BODY.style.setProperty('--padw',Math.min(230,(W-size)/2-12)+'px');
   dpr=Math.min(devicePixelRatio||1,3);BODY.style.setProperty('--w',size+'px');cv.width=cv.height=size*dpr;C=size/N;
 }
 addEventListener('resize',resize);
