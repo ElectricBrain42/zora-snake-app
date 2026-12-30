@@ -78,7 +78,12 @@ body[data-world=strand]{--case:#ec7f63,#cb5440 55%,#9c3a2c;--rim:#541a12}
 #keys .mark{grid-area:m;place-self:center;width:42%;height:62%;fill:rgba(0,0,0,.28)}
 body[data-keys] #keys{display:grid}
 body[data-keys=below]{justify-content:flex-start}
-body[data-keys=below] #keys{margin:auto 0}
+/* portrait: low and wide, left and right centred beside up and down */
+body[data-keys=below] #keys{margin:auto 0 0;width:100%;max-width:440px;padding:14px 18px;gap:0 clamp(14px,6vw,30px);border-radius:34px;
+ grid-template:"l u r" minmax(0,1fr) "l m r" 26px "l d r" minmax(0,1fr)/1fr 1fr 1fr}
+body[data-keys=below] :is([data-key=ArrowLeft],[data-key=ArrowRight]){align-self:center;height:calc(var(--pad)/2 - 27px)}
+body[data-keys=below] .key svg{width:calc(var(--pad)*.25)}
+body[data-keys=below] #keys .mark{width:20px;height:20px;transform:translateY(2px)}
 body[data-keys=side] #keys{position:fixed;width:var(--padw,200px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));padding:10px;gap:7px;border-radius:26px}
 @media(max-width:680px){
  header{width:100%;flex-wrap:wrap;gap:4px 14px}
@@ -615,8 +620,8 @@ function resize(){
   // keypad: below the board in portrait, beside it on a phone held sideways, none with a real keyboard
   const side=d.clientWidth>d.clientHeight,keys=matchMedia('(pointer:coarse)').matches||!side&&d.clientWidth<=680;
   if(keys)BODY.dataset.keys=side?'side':'below';else delete BODY.dataset.keys;
-  size=Math.floor(Math.min(keys&&side?W-320:W,keys&&!side?H-(H<500?162:202):H,760));
-  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:290)+'px');
+  size=Math.floor(Math.min(keys?side?W-320:W+16:W,keys&&!side?H-162:H,760)); // portrait: the board may use most of the side margin
+  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:180)+'px');
   BODY.style.setProperty('--padw',Math.min(230,(W-size)/2-12)+'px');
   dpr=Math.min(devicePixelRatio||1,3);BODY.style.setProperty('--w',size+'px');cv.width=cv.height=size*dpr;C=size/N;
 }

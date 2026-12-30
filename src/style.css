@@ -63,7 +63,12 @@ body[data-world=strand]{--case:#ec7f63,#cb5440 55%,#9c3a2c;--rim:#541a12}
 #keys .mark{grid-area:m;place-self:center;width:42%;height:62%;fill:rgba(0,0,0,.28)}
 body[data-keys] #keys{display:grid}
 body[data-keys=below]{justify-content:flex-start}
-body[data-keys=below] #keys{margin:auto 0}
+/* portrait: low and wide, left and right centred beside up and down */
+body[data-keys=below] #keys{margin:auto 0 0;width:100%;max-width:440px;padding:14px 18px;gap:0 clamp(14px,6vw,30px);border-radius:34px;
+ grid-template:"l u r" minmax(0,1fr) "l m r" 26px "l d r" minmax(0,1fr)/1fr 1fr 1fr}
+body[data-keys=below] :is([data-key=ArrowLeft],[data-key=ArrowRight]){align-self:center;height:calc(var(--pad)/2 - 27px)}
+body[data-keys=below] .key svg{width:calc(var(--pad)*.25)}
+body[data-keys=below] #keys .mark{width:20px;height:20px;transform:translateY(2px)}
 body[data-keys=side] #keys{position:fixed;width:var(--padw,200px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));padding:10px;gap:7px;border-radius:26px}
 @media(max-width:680px){
  header{width:100%;flex-wrap:wrap;gap:4px 14px}

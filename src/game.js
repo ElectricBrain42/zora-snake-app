@@ -327,8 +327,8 @@ function resize(){
   // keypad: below the board in portrait, beside it on a phone held sideways, none with a real keyboard
   const side=d.clientWidth>d.clientHeight,keys=matchMedia('(pointer:coarse)').matches||!side&&d.clientWidth<=680;
   if(keys)BODY.dataset.keys=side?'side':'below';else delete BODY.dataset.keys;
-  size=Math.floor(Math.min(keys&&side?W-320:W,keys&&!side?H-(H<500?162:202):H,760));
-  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:290)+'px');
+  size=Math.floor(Math.min(keys?side?W-320:W+16:W,keys&&!side?H-162:H,760)); // portrait: the board may use most of the side margin
+  BODY.style.setProperty('--pad',Math.min(side?size:H-size-12,side?260:180)+'px');
   BODY.style.setProperty('--padw',Math.min(230,(W-size)/2-12)+'px');
   dpr=Math.min(devicePixelRatio||1,3);BODY.style.setProperty('--w',size+'px');cv.width=cv.height=size*dpr;C=size/N;
 }
